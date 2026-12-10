@@ -149,24 +149,32 @@ func ByUsers(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newUsersStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
-func newRegionStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
+var (
+	regionStep = sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(RegionInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, RegionTable, RegionColumn),
 	)
-}
-func newCountryStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
+	countryStep = sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(CountryInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, CountryTable, CountryColumn),
 	)
-}
-func newUsersStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
+	usersStep = sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(UsersInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, UsersTable, UsersColumn),
 	)
+)
+
+func newRegionStep() *sqlgraph.Step {
+	return regionStep
+}
+
+func newCountryStep() *sqlgraph.Step {
+	return countryStep
+}
+
+func newUsersStep() *sqlgraph.Step {
+	return usersStep
 }

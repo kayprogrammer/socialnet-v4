@@ -17,7 +17,10 @@ func DateValidator(fl validator.FieldLevel) bool {
 
 // Validates if a reaction value is the correct one
 func ReactionTypeValidator(fl validator.FieldLevel) bool {
-	reactionValue := fl.Field().Interface().(reaction.Rtype)
+	reactionValue, ok := fl.Field().Interface().(reaction.Rtype)
+	if !ok {
+		return false
+	}
 	switch reactionValue {
 	case reaction.RtypeLIKE, reaction.RtypeLOVE, reaction.RtypeHAHA, reaction.RtypeWOW, reaction.RtypeSAD, reaction.RtypeANGRY:
 		return true
@@ -27,15 +30,12 @@ func ReactionTypeValidator(fl validator.FieldLevel) bool {
 
 // Validates if a file type is accepted
 func FileTypeValidator(fl validator.FieldLevel) bool {
-	fileType := fl.Field().Interface().(string)
-	fileTypeFound := false
-	for key := range ImageExtensions {
-		if key == fileType {
-			fileTypeFound = true
-			break
-		}
+	fileType, ok := fl.Field().Interface().(string)
+	if !ok {
+		return false
 	}
-	return fileTypeFound
+	_, found := ImageExtensions[fileType]
+	return found
 }
 
 func ValidateUUID(fl validator.FieldLevel) bool {
@@ -49,22 +49,38 @@ func ValidateUUID(fl validator.FieldLevel) bool {
 }
 
 func DistinctField(fl validator.FieldLevel) bool {
-	usernamesToRemove := fl.Field().Interface().([]string)
-	usernamesToAdd := fl.Parent().FieldByName("UsernamesToAdd").Interface().(*[]string)
+	usernamesToRemove, ok := fl.Field().Interface().([]string)
+	if !ok {
+		return false
+	}
+
 	// Create a map to store the elements of usernamesToRemove
 	elementsMap := make(map[string]bool)
 
-	if usernamesToAdd != nil {
-		// Populate the map with elements from usernamesToRemove
-		for _, elem := range usernamesToRemove {
-			elementsMap[elem] = true
-		}
+	parent := fl.Parent()
+	if !parent.IsValid() {
+		return true
+	}
 
-		// Check if any element from slice1 is present in the map
-		for _, elem := range *usernamesToAdd {
-			if elementsMap[elem] {
-				return false
-			}
+	usernamesToAddField := parent.FieldByName("UsernamesToAdd")
+	if !usernamesToAddField.IsValid() {
+		return true
+	}
+
+	usernamesToAdd, ok := usernamesToAddField.Interface().(*[]string)
+	if !ok || usernamesToAdd == nil {
+		return true
+	}
+
+	// Populate the map with elements from usernamesToRemove
+	for _, elem := range usernamesToRemove {
+		elementsMap[elem] = true
+	}
+
+	// Check if any element from usernamesToAdd is present in the map
+	for _, elem := range *usernamesToAdd {
+		if elementsMap[elem] {
+			return false
 		}
 	}
 

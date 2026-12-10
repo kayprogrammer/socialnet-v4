@@ -163,7 +163,9 @@ func (endpoint Endpoint) DeletePost(c *fiber.Ctx) error {
 	}
 
 	// Delete and return response
-	db.Post.DeleteOne(post).Exec(managers.Ctx)
+	if err := db.Post.DeleteOne(post).Exec(managers.Ctx); err != nil {
+			return c.Status(500).JSON(err)
+		}
 	response := schemas.ResponseSchema{Message: "Post Deleted"}.Init()
 	return c.Status(200).JSON(response)
 }
@@ -312,7 +314,9 @@ func (endpoint Endpoint) DeleteReaction(c *fiber.Ctx) error {
 	}
 
 	// Delete reaction and return response
-	db.Reaction.DeleteOne(reaction).Exec(managers.Ctx)
+	if err := db.Reaction.DeleteOne(reaction).Exec(managers.Ctx); err != nil {
+			return c.Status(500).JSON(err)
+		}
 	response := schemas.ResponseSchema{Message: "Reaction Deleted"}.Init()
 	return c.Status(200).JSON(response)
 }
