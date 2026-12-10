@@ -5,10 +5,10 @@ import (
 )
 
 func ConvertUsers(users []*ent.User) []*UserDataSchema {
-	convertedUsers := []*UserDataSchema{}
-	for i := range users {
-		user := UserDataSchema{}.Init(users[i])
-		convertedUsers = append(convertedUsers, &user)
+	convertedUsers := make([]*UserDataSchema, 0, len(users))
+	for _, user := range users {
+		convertedUser := UserDataSchema{}.Init(user)
+		convertedUsers = append(convertedUsers, &convertedUser)
 	}
 	return convertedUsers
 }
